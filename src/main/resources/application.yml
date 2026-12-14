@@ -1,0 +1,65 @@
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+
+spring:
+  application:
+    name: quick-commerce
+  datasource:
+    url: ${DATABASE_URL:jdbc:h2:file:./data/quick-commerce;DB_CLOSE_ON_EXIT=FALSE}
+    username: ${DATABASE_USERNAME:sa}
+    password: ${DATABASE_PASSWORD:}
+    driver-class-name: ${DATABASE_DRIVER:org.h2.Driver}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+  h2:
+    console:
+      enabled: ${H2_CONSOLE_ENABLED:false}
+  jackson:
+    default-property-inclusion: non_null
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when_authorized
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+app:
+  security:
+    local-password: ${LOCAL_DEMO_PASSWORD:local-demo-only}
+    jwt:
+      issuer-uri: ${JWT_ISSUER_URI:}
+  payment:
+    webhook-secret: ${PAYMENT_WEBHOOK_SECRET:local-demo-webhook-secret}
+  inventory:
+    reservation-minutes: 15
+
+---
+spring:
+  config:
+    activate:
+      on-profile: postgres
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/quickcommerce}
+    username: ${DATABASE_USERNAME:quickcommerce}
+    password: ${DATABASE_PASSWORD:quickcommerce}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate

@@ -1,0 +1,19 @@
+spring:
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: create-drop
+  datasource:
+    url: jdbc:h2:mem:quick-commerce-test;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=10000
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  flyway:
+    enabled: false
+app:
+  inventory:
+    expiry-scan-ms: 3600000
+  security:
+    local-password: test-password
+  payment:
+    webhook-secret: test-webhook-secret

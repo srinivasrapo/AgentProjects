@@ -1,0 +1,34 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: quickcommerce
+      POSTGRES_USER: quickcommerce
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-local-postgres-only}
+    ports:
+      - "5432:5432"
+    volumes:
+      - quick-commerce-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quickcommerce -d quickcommerce"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      DATABASE_URL: jdbc:postgresql://postgres:5432/quickcommerce
+      DATABASE_USERNAME: quickcommerce
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:-local-postgres-only}
+      LOCAL_DEMO_PASSWORD: ${LOCAL_DEMO_PASSWORD:-local-demo-only}
+      PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-local-demo-webhook-secret}
+    ports:
+      - "8080:8080"
+
+volumes:
+  quick-commerce-db:
